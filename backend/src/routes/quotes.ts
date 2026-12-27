@@ -1,11 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { collectQuotes } from "../connectors/orchestrator.js";
 import { MockInsurerConnector } from "../connectors/mock-insurer/connector.js";
+import { QuickSigortaConnector } from "../connectors/quick-sigorta/connector.js";
 import type { AgencyCredentials, InsurerConnector, QuoteRequest } from "../connectors/types.js";
 
 // Registry of active connectors. Real insurer connectors get added here as
 // they're built — the route/orchestrator code never needs to change.
-const connectors: InsurerConnector[] = [new MockInsurerConnector()];
+const connectors: InsurerConnector[] = [new MockInsurerConnector(), new QuickSigortaConnector()];
 
 interface QuoteRequestBody {
   request: QuoteRequest;
