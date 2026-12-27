@@ -7,6 +7,7 @@ import { HdiSigortaConnector } from "../connectors/hdi-sigorta/connector.js";
 import { DogaSigortaConnector } from "../connectors/doga-sigorta/connector.js";
 import { EthicaSigortaConnector } from "../connectors/ethica-sigorta/connector.js";
 import { QuickSigortaComConnector } from "../connectors/quicksigorta-com/connector.js";
+import { UnicoSigortaConnector } from "../connectors/unico-sigorta/connector.js";
 import type { AgencyCredentials, InsurerConnector, QuoteRequest } from "../connectors/types.js";
 
 // Registry of active connectors. Real insurer connectors get added here as
@@ -19,6 +20,7 @@ const connectors: InsurerConnector[] = [
   new DogaSigortaConnector(),
   new EthicaSigortaConnector(),
   new QuickSigortaComConnector(),
+  new UnicoSigortaConnector(),
 ];
 
 interface QuoteRequestBody {
