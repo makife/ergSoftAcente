@@ -36,9 +36,14 @@ jobs:
         working-directory: app
         run: flutter analyze
 
+      # `flutter build macos` has no --no-codesign flag (unlike `flutter build ios`);
+      # xcodebuild (invoked internally) honors these env vars as build-setting overrides.
       - name: Build macOS (release, unsigned)
         working-directory: app
-        run: flutter build macos --release --no-codesign
+        env:
+          CODE_SIGNING_ALLOWED: "NO"
+          CODE_SIGNING_REQUIRED: "NO"
+        run: flutter build macos --release
 
       - name: Zip .app bundle
         working-directory: app/build/macos/Build/Products/Release
