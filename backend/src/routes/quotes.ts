@@ -1,0 +1,26 @@
+import type { FastifyInstance } from "fastify";
+import { collectQuotes } from "../connectors/orchestrator.js";
+import { MockInsurerConnector } from "../connectors/mock-insurer/connector.js";
+import type { AgencyCredentials, InsurerConnector, QuoteRequest } from "../connectors/types.js";
+
+// Registry of active connectors. Real insurer connectors get added here as
+// they're built — the route/orchestrator code never needs to change.
+const connectors: InsurerConnector[] = [new MockInsurerConnector()];
+
+interface QuoteRequestBody {
+  request: QuoteRequest;
+  credentialsByInsurer: Record<string, AgencyCredentials>;
+}
+
+export async function quoteRoutes(app: FastifyInstance) {
+  app.post<{ Body: QuoteRequestBody }>("/quotes", async (req, reply) => {
+    const { request, credentialsByInsurer } = req.body;
+
+    if (!request?.branch || !credentialsByInsurer) {
+      return reply.code(400).send({ error: "request.branch and credentialsByInsurer are required" });
+    }
+
+    const aggregated = await collectQuotes(connectors, credentialsByInsurer, request);
+    return aggregated;
+  });
+}
