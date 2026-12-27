@@ -1,0 +1,51 @@
+name: macOS
+
+on:
+  push:
+    branches: [main, macos]
+    paths:
+      - "app/**"
+      - ".github/workflows/macos.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/macos.yml"
+  workflow_dispatch: {}
+
+env:
+  FLUTTER_VERSION: "3.47.2"
+
+jobs:
+  app:
+    name: macOS app (unsigned)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Install dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze
+
+      - name: Build macOS (release, unsigned)
+        working-directory: app
+        run: flutter build macos --release --no-codesign
+
+      - name: Zip .app bundle
+        working-directory: app/build/macos/Build/Products/Release
+        run: ditto -c -k --sequesterRsrc --keepParent app.app ergSoftAcente-macos.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-app-unsigned
+          path: app/build/macos/Build/Products/Release/ergSoftAcente-macos.zip
+          if-no-files-found: error

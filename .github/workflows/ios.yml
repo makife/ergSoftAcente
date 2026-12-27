@@ -1,0 +1,55 @@
+name: iOS
+
+on:
+  push:
+    branches: [main, ios]
+    paths:
+      - "app/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch: {}
+
+env:
+  FLUTTER_VERSION: "3.47.2"
+
+jobs:
+  app:
+    name: iOS app (unsigned)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Install dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze
+
+      # No Apple signing certificate/provisioning profile is configured yet, so this
+      # produces an unsigned Runner.app (simulator/CI validation only) rather than an
+      # installable .ipa. Real device/TestFlight/App Store distribution needs a paid
+      # Apple Developer account + signing secrets wired into this job.
+      - name: Build iOS (release, unsigned)
+        working-directory: app
+        run: flutter build ios --release --no-codesign
+
+      - name: Zip .app bundle
+        working-directory: app/build/ios/iphoneos
+        run: ditto -c -k --sequesterRsrc --keepParent Runner.app ergSoftAcente-ios-unsigned.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-app-unsigned
+          path: app/build/ios/iphoneos/ergSoftAcente-ios-unsigned.zip
+          if-no-files-found: error

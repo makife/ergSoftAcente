@@ -1,0 +1,51 @@
+name: Windows
+
+on:
+  push:
+    branches: [main, windows]
+    paths:
+      - "app/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch: {}
+
+env:
+  FLUTTER_VERSION: "3.47.2"
+
+jobs:
+  exe:
+    name: Windows EXE
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+
+      - name: Install dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze
+
+      - name: Build Windows (release)
+        working-directory: app
+        run: flutter build windows --release
+
+      - name: Zip release folder
+        working-directory: app/build/windows/x64/runner/Release
+        run: Compress-Archive -Path * -DestinationPath ergSoftAcente-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: app/build/windows/x64/runner/Release/ergSoftAcente-windows.zip
+          if-no-files-found: error
