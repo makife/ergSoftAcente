@@ -4,6 +4,7 @@ import { MockInsurerConnector } from "../connectors/mock-insurer/connector.js";
 import { QuickSigortaConnector } from "../connectors/quick-sigorta/connector.js";
 import { HepiyiSigortaConnector } from "../connectors/hepiyi-sigorta/connector.js";
 import { HdiSigortaConnector } from "../connectors/hdi-sigorta/connector.js";
+import { DogaSigortaConnector } from "../connectors/doga-sigorta/connector.js";
 import type { AgencyCredentials, InsurerConnector, QuoteRequest } from "../connectors/types.js";
 
 // Registry of active connectors. Real insurer connectors get added here as
@@ -13,6 +14,7 @@ const connectors: InsurerConnector[] = [
   new QuickSigortaConnector(),
   new HepiyiSigortaConnector(),
   new HdiSigortaConnector(),
+  new DogaSigortaConnector(),
 ];
 
 interface QuoteRequestBody {
