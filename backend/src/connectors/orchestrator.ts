@@ -6,7 +6,15 @@ import type {
   QuoteResult,
 } from "./types.js";
 
-const PER_INSURER_TIMEOUT_MS = 10_000;
+// RPA connectors launch a real browser and often wait on networkidle across
+// multiple page hops, which routinely takes longer than a plain API call —
+// give them more room before writing off a slow-but-working insurer as failed.
+const API_TIMEOUT_MS = 10_000;
+const RPA_TIMEOUT_MS = 45_000;
+
+function timeoutFor(connector: InsurerConnector): number {
+  return connector.kind === "rpa" ? RPA_TIMEOUT_MS : API_TIMEOUT_MS;
+}
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -45,7 +53,7 @@ export async function collectQuotes(
       }
       return withTimeout(
         connector.getQuote(credentials, request),
-        PER_INSURER_TIMEOUT_MS,
+        timeoutFor(connector),
       );
     }),
   );
