@@ -50,3 +50,4 @@ jobs:
           name: android-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
